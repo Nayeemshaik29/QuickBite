@@ -1,5 +1,7 @@
 # QuickBite 🍔
 
+<p align="center"><img src="docs/banner.svg" width="100%" alt="QuickBite banner"/></p>
+
 > A food-delivery backend, started as a **microservice system**. The Order Service is built first; restaurant, payment, delivery and gateway services follow.
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
