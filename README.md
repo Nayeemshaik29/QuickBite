@@ -1,18 +1,21 @@
-# QuickBite 🍔
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
+    <img src=".github/assets/banner-dark.svg" width="100%" alt="QuickBite: an order moves through created, paid, preparing and delivered.">
+  </picture>
+</p>
 
-<p align="center"><img src="docs/banner.svg" width="100%" alt="QuickBite banner"/></p>
+The start of a food-delivery backend built as microservices. So far there is one service, the order service, with an `Order` entity, a status lifecycle, a repository and a service layer on PostgreSQL. It has no REST controller yet.
 
-> A food-delivery backend, started as a **microservice system**. The Order Service is built first; restaurant, payment, delivery and gateway services follow.
+![Java](https://img.shields.io/badge/Java-21-2F2A1A?logo=openjdk&logoColor=FF6F59)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-2F2A1A?logo=springboot&logoColor=FF6F59)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-2F2A1A?logo=postgresql&logoColor=FFD166)
+![Status](https://img.shields.io/badge/status-early-FFD166?labelColor=2F2A1A)
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=springboot)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/status-in%20progress-F28C28)
+## The order
 
-## 🎯 What it does
-
-A customer places an order at a restaurant; the order moves through a lifecycle until it is delivered or cancelled.
+An `Order` is stored in the `orders` table with a customer id, a restaurant id, a total (`BigDecimal`), a status (stored as text) and a creation time. `OrderServiceImpl` sets the status to `CREATED` and the time when an order is created, and can fetch one order or all orders.
 
 ```mermaid
 stateDiagram-v2
@@ -23,51 +26,53 @@ stateDiagram-v2
     PREPARING --> READY_FOR_PICKUP
     READY_FOR_PICKUP --> OUT_FOR_DELIVERY
     OUT_FOR_DELIVERY --> DELIVERED
+    DELIVERED --> [*]
     CREATED --> CANCELLED
     PAYMENT_PENDING --> CANCELLED
-    DELIVERED --> [*]
 ```
 
-## 🏗️ Architecture
+The enum `OrderStatus` defines these eight values. Only `CREATED` is set by the code today. The arrows show the intended flow.
+
+## Architecture
 
 ```mermaid
 flowchart LR
-    C["📱 Client"] --> OS["Order Service<br/>Spring Boot 21"]
-    OS --- DB[("PostgreSQL 17<br/>quickbite")]
-    OS -.->|planned| RS["Restaurant Service"]
-    OS -.->|planned| PS["Payment Service"]
-    OS -.->|planned| DS["Delivery Service"]
+    S["OrderService<br/>createOrder, getOrder, getAllOrders"] --> R["OrderRepository<br/>Spring Data JPA"]
+    R --- DB[("PostgreSQL 17<br/>database quickbite")]
 ```
 
-Solid boxes exist today; dotted ones are the roadmap.
+## Run it
 
-## 🧱 Order Service
-
-Layered design: `entity` → `repository` (Spring Data JPA) → `service` (interface + implementation) with Bean Validation on input.
-
-| Field | Type |
-|---|---|
-| `id` | Long |
-| `customerId`, `restaurantId` | Long |
-| `totalAmount` | BigDecimal |
-| `status` | `OrderStatus` enum |
-| `createdAt` | LocalDateTime |
-
-## 🚀 Run it
+You need JDK 21 and Docker.
 
 ```bash
-docker compose up -d                # Postgres 17 on :5432
-cd order-service && ./mvnw spring-boot:run
+docker compose up -d                       # PostgreSQL 17 on port 5432
+cd order-service
+./mvnw spring-boot:run                     # port 8081
 ```
 
-## 🗺️ Roadmap
+Because there is no controller, the service starts and creates the `orders` table but exposes no endpoints.
 
-- [x] Order entity, status lifecycle, repository and service layer
-- [ ] REST controllers and DTOs
-- [ ] Restaurant and Payment services
-- [ ] Kafka events between services
-- [ ] API Gateway and service discovery
+## Next steps
 
----
+- REST controller and DTOs for orders.
+- Restaurant, payment and delivery services.
 
-<p align="center">Built by <a href="https://github.com/Nayeemshaik29"><b>Shaik Nayeem Basha</b></a> · <a href="https://nayeem-shaik.vercel.app">Portfolio</a></p>
+## Things to know
+
+- The PostgreSQL password is a literal value in `docker-compose.yml` and in `order-service/src/main/resources/application.properties`. Use an environment variable or a `.env` file, and change the password if it is in use anywhere.
+
+## Project structure
+
+```
+docker-compose.yml        PostgreSQL 17
+order-service/src/main/java/com/quickbite/order_service/
+├── entity/       Order, OrderStatus
+├── repository/   OrderRepository
+└── service/      OrderService, OrderServiceImpl
+```
+
+## Author
+
+**Shaik Nayeem Basha**, Associate Software Engineer.
+[GitHub](https://github.com/Nayeemshaik29) · [LinkedIn](https://www.linkedin.com/in/Nayeemshaik29)
